@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoDeploy Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>AutoDeploy</h1>
+        <p>DevOps System Status Dashboard</p>
+    </header>
+
+    <main class="dashboard">
+
+        <div class="card">
+            <h3>Application Status</h3>
+            <p id="status">Loading...</p>
+        </div>
+
+        <div class="card">
+            <h3>Application Version</h3>
+            <p id="version">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Environment</h3>
+            <p id="environment">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Server Uptime</h3>
+            <p id="uptime">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Operating System</h3>
+            <p id="platform">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Build Number</h3>
+            <p id="build">--</p>
+        </div>
+
+    </main>
+
+    <footer>
+        Powered by Jenkins, Docker, Bash and Render
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
