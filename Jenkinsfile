@@ -11,7 +11,7 @@ pipeline {
     environment {
         PATH = "C:\\Users\\kushb\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;C:\\Program Files\\Git\\bin;${env.PATH}"
 
-        RENDER_URL = 'https://autodeploy-dll8.onrender.com'
+        RENDER_URL = 'https://YOUR-APP.onrender.com'
     }
 
     stages {
@@ -20,6 +20,38 @@ pipeline {
             steps {
                 echo 'Fetching source code from GitHub...'
                 checkout scm
+            }
+        }
+
+        stage('Docker Environment Check') {
+            steps {
+                echo 'Checking Docker and Jenkins environment...'
+
+                bat 'whoami'
+
+                bat 'echo %USERPROFILE%'
+
+                bat 'where docker'
+
+                bat 'docker version'
+
+                echo 'Checking Docker Buildx availability...'
+
+                script {
+                    def buildxStatus = bat(
+                        script: 'docker buildx version',
+                        returnStatus: true
+                    )
+
+                    if (buildxStatus == 0) {
+                        echo 'Docker Buildx is available!'
+
+                        bat 'docker buildx ls'
+                    } else {
+                        echo 'WARNING: Jenkins cannot locate Docker Buildx.'
+                        echo 'Continuing with existing Docker build configuration.'
+                    }
+                }
             }
         }
 
