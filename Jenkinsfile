@@ -16,45 +16,15 @@ pipeline {
 
     stages {
 
-        steps {
-        echo 'Fetching source code from GitHub...'
-
-        script {
-            def scmVars = checkout scm
-            env.EXPECTED_COMMIT = scmVars.GIT_COMMIT
-
-            echo "Expected Commit: ${env.EXPECTED_COMMIT}"
-            }
-        }
-
-        stage('Docker Environment Check') {
+        stage('Checkout') {
             steps {
-                echo 'Checking Docker and Jenkins environment...'
-
-                bat 'whoami'
-
-                bat 'echo %USERPROFILE%'
-
-                bat 'where docker'
-
-                bat 'docker version'
-
-                echo 'Checking Docker Buildx availability...'
+                echo 'Fetching source code from GitHub...'
 
                 script {
-                    def buildxStatus = bat(
-                        script: 'docker buildx version',
-                        returnStatus: true
-                    )
+                    def scmVars = checkout scm
+                    env.EXPECTED_COMMIT = scmVars.GIT_COMMIT
 
-                    if (buildxStatus == 0) {
-                        echo 'Docker Buildx is available!'
-
-                        bat 'docker buildx ls'
-                    } else {
-                        echo 'WARNING: Jenkins cannot locate Docker Buildx.'
-                        echo 'Continuing with existing Docker build configuration.'
-                    }
+                    echo "Expected Commit: ${env.EXPECTED_COMMIT}"
                 }
             }
         }
@@ -90,9 +60,9 @@ pipeline {
             }
         }
 
-        stage('Health Check') {
+        stage('Deployment Verification') {
             steps {
-                echo 'Checking deployed application...'
+                echo 'Verifying application health and Git commit...'
 
                 bat '"C:\\Program Files\\Git\\bin\\bash.exe" scripts/healthcheck.sh'
             }
@@ -100,7 +70,6 @@ pipeline {
     }
 
     post {
-
         always {
             echo 'Cleaning temporary resources...'
 
@@ -109,6 +78,7 @@ pipeline {
 
         success {
             echo 'CI/CD Pipeline completed successfully!'
+            echo 'Latest deployment verified!'
         }
 
         failure {
