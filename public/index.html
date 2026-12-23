@@ -4,54 +4,260 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoDeploy Dashboard</title>
+    <title>AutoDeploy | DevOps Console</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h1>AutoDeploy</h1>
-        <p>DevOps System Status Dashboard</p>
-    </header>
-
-    <main class="dashboard">
-
-        <div class="card">
-            <h3>Application Status</h3>
-            <p id="status">Loading...</p>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">A</div>
+            <div>
+                <h2>AutoDeploy</h2>
+                <span>DevOps Console</span>
+            </div>
         </div>
 
-        <div class="card">
-            <h3>Application Version</h3>
-            <p id="version">--</p>
+        <p class="nav-label">WORKSPACE</p>
+
+        <nav>
+            <a href="#overview" class="active">◈ &nbsp; Overview</a>
+            <a href="#monitoring">⌁ &nbsp; Monitoring</a>
+            <a href="#pipeline">⑂ &nbsp; CI/CD Pipeline</a>
+            <a href="#activity">▤ &nbsp; Activity Logs</a>
+        </nav>
+
+        <p class="nav-label">RESOURCES</p>
+
+        <nav>
+            <a href="https://github.com/kushbj101-ai/Autodeploy"
+               target="_blank" rel="noopener noreferrer">
+                ↗ &nbsp; GitHub Repository
+            </a>
+            <a href="https://dashboard.render.com/"
+               target="_blank" rel="noopener noreferrer">
+                ↗ &nbsp; Render Cloud
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="dot"></span>
+            AutoDeploy v1.0
+            <p>DevOps Portfolio Project</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar" id="overview">
+            <div>
+                <p class="eyebrow">WORKSPACE / OVERVIEW</p>
+                <h1>System Overview</h1>
+                <p class="muted">
+                    Monitor your application and deployment infrastructure.
+                </p>
+            </div>
+
+            <button id="refreshBtn">↻ Refresh</button>
+        </header>
+
+        <section class="hero">
+            <div>
+                <div class="live-badge">
+                    <span class="dot" id="statusDot"></span>
+                    <span id="connection">CONNECTING</span>
+                </div>
+
+                <h2 id="heroStatus">Checking application...</h2>
+
+                <p>
+                    Real-time application monitoring powered by
+                    automated CI/CD infrastructure.
+                </p>
+
+                <small id="lastUpdated">Waiting for response...</small>
+            </div>
+
+            <div class="hero-symbol">⌁</div>
+        </section>
+
+        <div class="section-heading">
+            <h2>Application Metrics</h2>
+            <span class="muted">Auto-refresh: 5s</span>
         </div>
 
-        <div class="card">
-            <h3>Environment</h3>
-            <p id="environment">--</p>
-        </div>
+        <section class="metrics">
 
-        <div class="card">
-            <h3>Server Uptime</h3>
-            <p id="uptime">--</p>
-        </div>
+            <article class="card">
+                <div class="metric-icon green">◉</div>
+                <h3>Application Status</h3>
+                <p id="status">Loading...</p>
+                <small>Current API status</small>
+            </article>
 
-        <div class="card">
-            <h3>Operating System</h3>
-            <p id="platform">--</p>
-        </div>
+            <article class="card">
+                <div class="metric-icon purple">◈</div>
+                <h3>Application Version</h3>
+                <p id="version">--</p>
+                <small>Release version</small>
+            </article>
 
-        <div class="card">
-            <h3>Build Number</h3>
-            <p id="build">--</p>
-        </div>
+            <article class="card">
+                <div class="metric-icon blue">☁</div>
+                <h3>Environment</h3>
+                <p id="environment">--</p>
+                <small>Runtime configuration</small>
+            </article>
+
+            <article class="card">
+                <div class="metric-icon orange">◷</div>
+                <h3>Server Uptime</h3>
+                <p id="uptime">--</p>
+                <small>Since server startup</small>
+            </article>
+
+            <article class="card">
+                <div class="metric-icon cyan">▣</div>
+                <h3>Operating System</h3>
+                <p id="platform">--</p>
+                <small>Container platform</small>
+            </article>
+
+            <article class="card">
+                <div class="metric-icon pink">⬡</div>
+                <h3>Build Number</h3>
+                <p id="build">--</p>
+                <small>Reported runtime build</small>
+            </article>
+
+        </section>
+
+        <section class="monitor-grid" id="monitoring">
+
+            <article class="panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>API Response Time</h2>
+                        <p class="muted">Recent successful requests</p>
+                    </div>
+                    <span class="tag">LIVE</span>
+                </div>
+
+                <div class="chart-value">
+                    <span id="latency">--</span>
+                    <small>ms</small>
+                </div>
+
+                <canvas id="latencyChart"></canvas>
+            </article>
+
+            <article class="panel">
+                <h2>Connection Health</h2>
+                <p class="muted">Current browser session</p>
+
+                <div class="health-ring" id="healthRing">
+                    <div class="ring-inner">
+                        <strong id="healthPercent">--</strong>
+                        <small>Success rate</small>
+                    </div>
+                </div>
+
+                <div class="health-details">
+                    <div>
+                        <span>Successful</span>
+                        <strong id="successCount">0</strong>
+                    </div>
+                    <div>
+                        <span>Failed</span>
+                        <strong id="failureCount">0</strong>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <section class="panel pipeline-panel" id="pipeline">
+            <div class="section-heading">
+                <div>
+                    <h2>CI/CD Architecture</h2>
+                    <p class="muted">Automated deployment workflow</p>
+                </div>
+                <span class="tag">CI/CD</span>
+            </div>
+
+            <div class="pipeline">
+
+                <div class="pipeline-step">
+                    <div class="step-icon">⑂</div>
+                    <h3>GitHub</h3>
+                    <small>Source Code</small>
+                </div>
+
+                <span class="arrow">→</span>
+
+                <div class="pipeline-step">
+                    <div class="step-icon">⚙</div>
+                    <h3>Jenkins</h3>
+                    <small>Automation</small>
+                </div>
+
+                <span class="arrow">→</span>
+
+                <div class="pipeline-step">
+                    <div class="step-icon">⬡</div>
+                    <h3>Docker</h3>
+                    <small>Build & Test</small>
+                </div>
+
+                <span class="arrow">→</span>
+
+                <div class="pipeline-step">
+                    <div class="step-icon">☁</div>
+                    <h3>Render</h3>
+                    <small>Deployment</small>
+                </div>
+
+                <span class="arrow">→</span>
+
+                <div class="pipeline-step">
+                    <div class="step-icon">♡</div>
+                    <h3>Health</h3>
+                    <small>Verification</small>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="panel" id="activity">
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Activity</h2>
+                    <p class="muted">Live API monitoring events</p>
+                </div>
+                <button id="clearLogs">Clear logs</button>
+            </div>
+
+            <div id="logs" class="logs">
+                <p class="muted">Waiting for monitoring events...</p>
+            </div>
+        </section>
+
+        <section class="tech-stack">
+            <span>POWERED BY</span>
+            <div>GitHub</div>
+            <div>Jenkins</div>
+            <div>Docker</div>
+            <div>Bash</div>
+            <div>Node.js</div>
+            <div>Render</div>
+        </section>
+
+        <footer>
+            <p>AutoDeploy — Automated CI/CD Infrastructure</p>
+            <p>Designed & Developed by Kush Bhardwaj</p>
+        </footer>
 
     </main>
-
-    <footer>
-       
-        Powered by Jenkins, Docker, Bash and Render
-    </footer>
 
     <script src="script.js"></script>
 </body>
