@@ -11,7 +11,7 @@ pipeline {
     environment {
         PATH = "C:\\Users\\kushb\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;C:\\Program Files\\Git\\bin;${env.PATH}"
 
-        RENDER_URL = 'https://YOUR-APP.onrender.com'
+        RENDER_URL = 'https://autodeploy-dll8.onrender.com'
     }
 
     stages {
