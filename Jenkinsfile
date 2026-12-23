@@ -16,10 +16,14 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
-            steps {
-                echo 'Fetching source code from GitHub...'
-                checkout scm
+        steps {
+        echo 'Fetching source code from GitHub...'
+
+        script {
+            def scmVars = checkout scm
+            env.EXPECTED_COMMIT = scmVars.GIT_COMMIT
+
+            echo "Expected Commit: ${env.EXPECTED_COMMIT}"
             }
         }
 
