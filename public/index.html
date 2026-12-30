@@ -4,261 +4,928 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>AutoDeploy | DevOps Console</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background:
+                radial-gradient(ellipse at top right, #153344, transparent 45%),
+                #0a101b;
+        }
+
+        .page-heading h1 {
+            font-size: 38px;
+            letter-spacing: -1.5px;
+        }
+
+        /* Hero Section */
+
+        .command-hero {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            align-items: center;
+            gap: 30px;
+            padding: 35px;
+            min-height: 250px;
+            border: 1px solid #35565c;
+            border-radius: 18px;
+            background:
+                radial-gradient(
+                    ellipse at right,
+                    #19575a70,
+                    transparent 65%
+                ),
+                linear-gradient(125deg, #16343e, #14263a);
+            margin-bottom: 25px;
+        }
+
+        .command-copy h2 {
+            font-size: clamp(26px, 3vw, 39px);
+            letter-spacing: -1px;
+            line-height: 1.2;
+            margin: 18px 0 12px;
+        }
+
+        .command-copy p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #b2cbd3;
+        }
+
+        .command-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .command-actions .primary {
+            background: #a9f1df;
+            color: #123035;
+            border: none;
+        }
+
+        /* Architecture Visualization */
+
+        .architecture-mini {
+            padding: 20px;
+            border: 1px solid #557a7c55;
+            border-radius: 15px;
+            background: #1028338c;
+            min-width: 0;
+        }
+
+        .architecture-mini h3 {
+            font-size: 14px;
+            color: #dcece9;
+        }
+
+        .mini-flow {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            padding: 25px 0;
+        }
+
+        .mini-node {
+            display: grid;
+            justify-items: center;
+            gap: 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .mini-node span {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: #203f49;
+            border: 1px solid #52757d;
+            color: #b6e9e2;
+            font-size: 22px;
+            font-weight: 700;
+            box-shadow: 0 5px 15px #00000030;
+        }
+
+        .mini-node:nth-child(2) span {
+            background: #432b3a;
+            color: #ffc0c3;
+        }
+
+        .mini-node:nth-child(3) span {
+            background: #213b58;
+            color: #9fcbff;
+        }
+
+        .mini-node:nth-child(4) span {
+            background: #383254;
+            color: #d2c5ff;
+        }
+
+        .mini-node strong {
+            font-size: 11px;
+        }
+
+        .flow-caption {
+            color: #9dbec3;
+            font-size: 11px;
+            padding-top: 15px;
+            border-top: 1px solid #557a7c55;
+        }
+
+        /* Section Headings */
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 28px 0 15px;
+        }
+
+        .section-title h2 {
+            font-size: 17px;
+        }
+
+        .section-title span {
+            color: #9baec6;
+            font-size: 12px;
+        }
+
+        /* Metric Cards */
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            min-width: 0;
+            padding: 22px;
+            border-radius: 15px;
+            background: linear-gradient(
+                145deg,
+                #17263a,
+                #111c2c
+            );
+            border: 1px solid #2a3a51;
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #7ce5d4;
+            box-shadow: 0 10px 30px #00000030;
+        }
+
+        .stat-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .stat-head .metric-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .stat-head small {
+            font-size: 10px;
+            color: #9baec6;
+            text-align: right;
+        }
+
+        .stat-card:nth-child(1) .metric-icon {
+            background: #203e47;
+            color: #9eebd9;
+        }
+
+        .stat-card:nth-child(2) .metric-icon {
+            background: #273e60;
+            color: #99c6ff;
+        }
+
+        .stat-card:nth-child(3) .metric-icon {
+            background: #322f56;
+            color: #c6b6ff;
+        }
+
+        .stat-card:nth-child(4) .metric-icon {
+            background: #3e3442;
+            color: #f1c4a4;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #a5b6cd;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .stat-value strong {
+            font-size: clamp(20px, 2.2vw, 30px);
+            letter-spacing: -0.8px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-value .unit {
+            color: #9baec6;
+            font-size: 13px;
+        }
+
+        .stat-detail {
+            font-size: 11px;
+            color: #8498b1;
+            margin-top: 12px;
+        }
+
+        .status-text {
+            color: #7ce5d4;
+        }
+
+        .status-text.offline {
+            color: #ff899d;
+        }
+
+        /* Performance Section */
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        .chart-shell {
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(145deg, #152235, #111c2c);
+        }
+
+        .chart-shell canvas {
+            height: 180px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .latency-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border-top: 1px solid #2a3a51;
+            padding-top: 18px;
+            margin-top: 18px;
+            gap: 12px;
+        }
+
+        .latency-summary div {
+            display: grid;
+            gap: 8px;
+            border-right: 1px solid #2a3a51;
+            padding-right: 8px;
+        }
+
+        .latency-summary div:last-child {
+            border: none;
+        }
+
+        .latency-summary strong {
+            font-size: 18px;
+        }
+
+        .right-stack {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        /* Connection Health */
+
+        .health-body {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .health-body .ring {
+            width: 115px;
+            height: 115px;
+            flex-shrink: 0;
+            margin: 0;
+        }
+
+        .health-body .ring > div {
+            width: calc(100% - 18px);
+            height: calc(100% - 18px);
+        }
+
+        .health-body .ring strong {
+            font-size: 25px;
+        }
+
+        .health-body .mini-stats {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Runtime Details */
+
+        .runtime-list {
+            margin: 15px 0 0;
+        }
+
+        .runtime-list > div {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 15px;
+            padding: 13px 0;
+            border-top: 1px solid #29394d;
+        }
+
+        .runtime-list dt {
+            font-size: 13px;
+            color: #9baec6;
+        }
+
+        .runtime-list dd {
+            color: #e1ecf9;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .quick-grid {
+            margin-top: 25px;
+        }
+
+        /* Responsive Design */
+
+        @media (max-width: 1120px) {
+            .stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .command-hero {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .command-hero {
+                padding: 22px;
+            }
+
+            .page-heading h1 {
+                font-size: 29px;
+            }
+
+            .stat-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-value strong {
+                font-size: 21px;
+            }
+
+            .mini-flow {
+                gap: 6px;
+            }
+
+            .mini-node span {
+                width: 36px;
+                height: 36px;
+                font-size: 17px;
+            }
+
+            .mini-node strong {
+                font-size: 10px;
+            }
+
+            .section-title span {
+                font-size: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .stat-card {
+                transition: none;
+            }
+        }
+    </style>
+
+    <script src="script.js" defer></script>
+
 </head>
-<body>
+
+<body data-page="overview">
+
+    <!-- Sidebar -->
 
     <aside class="sidebar">
-        <div class="brand">
-            <div class="logo">A</div>
-            <div>
-                <h2>AutoDeploy</h2>
-                <span>DevOps Console</span>
-            </div>
-        </div>
 
-        <p class="nav-label">WORKSPACE</p>
+        <a class="brand" href="index.html">
 
-        <nav>
-            <a href="#overview" class="active">◈ &nbsp; Overview</a>
-            <a href="#monitoring">⌁ &nbsp; Monitoring</a>
-            <a href="#pipeline">⑂ &nbsp; CI/CD Pipeline</a>
-            <a href="#activity">▤ &nbsp; Activity Logs</a>
+            <span class="brand-mark">A<span>.</span></span>
+
+            <span>
+                AutoDeploy
+                <small>DevOps Console</small>
+            </span>
+
+        </a>
+
+        <nav aria-label="Main navigation">
+
+            <a href="index.html" class="nav-link active"
+               aria-current="page">
+                <span class="nav-icon">▦</span>
+                Overview
+            </a>
+
+            <a href="monitoring.html" class="nav-link">
+                <span class="nav-icon">⌁</span>
+                Monitoring
+            </a>
+
+            <a href="pipeline.html" class="nav-link">
+                <span class="nav-icon">⑂</span>
+                CI/CD Pipeline
+            </a>
+
+            <a href="activity.html" class="nav-link">
+                <span class="nav-icon">≡</span>
+                Activity Logs
+            </a>
+
         </nav>
 
-        <p class="nav-label">RESOURCES</p>
+        <div class="side-resources">
 
-        <nav>
+            <p>RESOURCES</p>
+
             <a href="https://github.com/kushbj101-ai/Autodeploy"
-               target="_blank" rel="noopener noreferrer">
-                ↗ &nbsp; GitHub Repository
+               target="_blank"
+               rel="noopener noreferrer">
+                GitHub Repository <span>↗</span>
             </a>
-            <a href="https://dashboard.render.com/"
-               target="_blank" rel="noopener noreferrer">
-                ↗ &nbsp; Render Cloud
-            </a>
-        </nav>
 
-        <div class="sidebar-bottom">
-            <span class="dot"></span>
-            AutoDeploy v1.0
-            <p>DevOps Portfolio Project</p>
+            <a href="https://dashboard.render.com/"
+               target="_blank"
+               rel="noopener noreferrer">
+                Render Console <span>↗</span>
+            </a>
+
         </div>
+
+        <div class="side-bottom">
+
+            <span class="status-dot" data-dot></span>
+
+            <div>
+                <strong data-connection>Connecting</strong>
+                <small>Application API</small>
+            </div>
+
+        </div>
+
     </aside>
 
-    <main class="main-content">
+    <!-- Main Dashboard -->
 
-        <header class="topbar" id="overview">
-            <div>
-                <p class="eyebrow">WORKSPACE / OVERVIEW</p>
-                <h1>System Overview</h1>
-                <p class="muted">
-                    Monitor your application and deployment infrastructure.
-                </p>
+    <main id="main">
+
+        <!-- Top Navigation -->
+
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                AutoDeploy <span>/</span> Overview
             </div>
 
-            <button id="refreshBtn">↻ Refresh</button>
+            <div class="toolbar">
+
+                <span class="live-pill">
+                    <span class="status-dot" data-dot></span>
+                    <span data-connection>Connecting</span>
+                </span>
+
+                <button class="button refresh"
+                        id="refreshBtn"
+                        type="button">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
         </header>
 
-        <section class="hero">
-            <div>
-                <div class="live-badge">
-                    <span class="dot" id="statusDot"></span>
-                    <span id="connection">CONNECTING</span>
-                </div>
+        <!-- Page Heading -->
 
-                <h2 id="heroStatus">Checking application...</h2>
+        <section class="page-heading">
+
+            <div>
+                <h1>Deployment Overview</h1>
+                <p>Application health, runtime metrics and delivery workflow.</p>
+            </div>
+
+            <span class="updated" data-updated>
+                Waiting for API
+            </span>
+
+        </section>
+
+        <!-- Main Hero -->
+
+        <section class="command-hero">
+
+            <div class="command-copy">
+
+                <span class="hero-kicker">
+                    <span class="status-dot" data-dot></span>
+                    <span data-connection>Connecting</span>
+                </span>
+
+                <h2 data-hero>Checking application...</h2>
 
                 <p>
-                    Real-time application monitoring powered by
+                    Monitor your deployed application and inspect
+                    API performance through the AutoDeploy
                     automated CI/CD infrastructure.
                 </p>
 
-                <small id="lastUpdated">Waiting for response...</small>
+                <div class="command-actions">
+
+                    <a class="button primary"
+                       href="monitoring.html">
+                        View Monitoring →
+                    </a>
+
+                    <a class="button" href="pipeline.html">
+                        View Pipeline
+                    </a>
+
+                </div>
+
             </div>
 
-            <div class="hero-symbol">⌁</div>
+            <!-- Architecture -->
+
+            <div class="architecture-mini">
+
+                <h3>CI/CD Delivery Workflow</h3>
+
+                <div class="mini-flow">
+
+                    <div class="mini-node">
+                        <span>G</span>
+                        <strong>GitHub</strong>
+                    </div>
+
+                    <div class="mini-node">
+                        <span>J</span>
+                        <strong>Jenkins</strong>
+                    </div>
+
+                    <div class="mini-node">
+                        <span>D</span>
+                        <strong>Docker</strong>
+                    </div>
+
+                    <div class="mini-node">
+                        <span>R</span>
+                        <strong>Render</strong>
+                    </div>
+
+                </div>
+
+                <p class="flow-caption">
+                    Source Checkout → Build → Test →
+                    Deploy → Verify
+                </p>
+
+            </div>
+
         </section>
 
-        <div class="section-heading">
+        <!-- Application Metrics -->
+
+        <div class="section-title">
+
             <h2>Application Metrics</h2>
-            <span class="muted">Auto-refresh: 5s</span>
+
+            <span>Auto-refresh every 5 seconds</span>
+
         </div>
 
-        <section class="metrics">
+        <section class="stat-grid">
 
-            <article class="card">
-                <div class="metric-icon green">◉</div>
-                <h3>Application Status</h3>
-                <p id="status">Loading...</p>
-                <small>Current API status</small>
+            <!-- Application Status -->
+
+            <article class="stat-card">
+
+                <div class="stat-head">
+                    <div class="metric-icon">◉</div>
+                    <small>API Status</small>
+                </div>
+
+                <p class="stat-label">Application Status</p>
+
+                <div class="stat-value">
+                    <strong class="status-text"
+                            data-field="status">—</strong>
+                </div>
+
+                <p class="stat-detail">
+                    Latest API response
+                </p>
+
             </article>
 
-            <article class="card">
-                <div class="metric-icon purple">◈</div>
-                <h3>Application Version</h3>
-                <p id="version">--</p>
-                <small>Release version</small>
+            <!-- Server Uptime -->
+
+            <article class="stat-card">
+
+                <div class="stat-head">
+                    <div class="metric-icon">◷</div>
+                    <small>Runtime</small>
+                </div>
+
+                <p class="stat-label">Server Uptime</p>
+
+                <div class="stat-value">
+                    <strong data-field="uptime">—</strong>
+                </div>
+
+                <p class="stat-detail">
+                    Since application startup
+                </p>
+
             </article>
 
-            <article class="card">
-                <div class="metric-icon blue">☁</div>
-                <h3>Environment</h3>
-                <p id="environment">--</p>
-                <small>Runtime configuration</small>
+            <!-- Response Time -->
+
+            <article class="stat-card">
+
+                <div class="stat-head">
+                    <div class="metric-icon">⌁</div>
+                    <small>Latency</small>
+                </div>
+
+                <p class="stat-label">Response Time</p>
+
+                <div class="stat-value">
+                    <strong data-field="latency">—</strong>
+                    <span class="unit">ms</span>
+                </div>
+
+                <p class="stat-detail">
+                    Latest successful request
+                </p>
+
             </article>
 
-            <article class="card">
-                <div class="metric-icon orange">◷</div>
-                <h3>Server Uptime</h3>
-                <p id="uptime">--</p>
-                <small>Since server startup</small>
-            </article>
+            <!-- Application Version -->
 
-            <article class="card">
-                <div class="metric-icon cyan">▣</div>
-                <h3>Operating System</h3>
-                <p id="platform">--</p>
-                <small>Container platform</small>
-            </article>
+            <article class="stat-card">
 
-            <article class="card">
-                <div class="metric-icon pink">⬡</div>
-                <h3>Build Number</h3>
-                <p id="build">--</p>
-                <small>Reported runtime build</small>
+                <div class="stat-head">
+                    <div class="metric-icon">◈</div>
+                    <small>Release</small>
+                </div>
+
+                <p class="stat-label">Application Version</p>
+
+                <div class="stat-value">
+                    <strong data-field="version">—</strong>
+                </div>
+
+                <p class="stat-detail">
+                    Reported application version
+                </p>
+
             </article>
 
         </section>
 
-        <section class="monitor-grid" id="monitoring">
+        <!-- Performance Analytics -->
 
-            <article class="panel">
-                <div class="section-heading">
+        <div class="section-title">
+
+            <h2>Performance & Environment</h2>
+
+            <span>Current Browser Session</span>
+
+        </div>
+
+        <section class="insights-grid">
+
+            <!-- Response Time Chart -->
+
+            <article class="panel chart-shell">
+
+                <div class="panel-head">
+
                     <div>
                         <h2>API Response Time</h2>
-                        <p class="muted">Recent successful requests</p>
+                        <p>Recent successful API requests</p>
                     </div>
-                    <span class="tag">LIVE</span>
+
+                    <a class="link" href="monitoring.html">
+                        View Analytics →
+                    </a>
+
                 </div>
 
-                <div class="chart-value">
-                    <span id="latency">--</span>
-                    <small>ms</small>
+                <div class="large-value">
+
+                    <strong data-field="latency">—</strong>
+
+                    <span>ms</span>
+
                 </div>
 
-                <canvas id="latencyChart"></canvas>
+                <canvas data-chart
+                        role="img"
+                        aria-label="API response time chart">
+                </canvas>
+
+                <p class="chart-caption" data-chart-caption>
+                    Waiting for measured data...
+                </p>
+
+                <div class="latency-summary">
+
+                    <div>
+                        <small>Minimum</small>
+                        <strong data-field="min">—</strong>
+                    </div>
+
+                    <div>
+                        <small>Average</small>
+                        <strong data-field="avg">—</strong>
+                    </div>
+
+                    <div>
+                        <small>Maximum</small>
+                        <strong data-field="max">—</strong>
+                    </div>
+
+                </div>
+
             </article>
 
-            <article class="panel">
-                <h2>Connection Health</h2>
-                <p class="muted">Current browser session</p>
+            <div class="right-stack">
 
-                <div class="health-ring" id="healthRing">
-                    <div class="ring-inner">
-                        <strong id="healthPercent">--</strong>
-                        <small>Success rate</small>
-                    </div>
-                </div>
+                <!-- Connection Health -->
 
-                <div class="health-details">
-                    <div>
-                        <span>Successful</span>
-                        <strong id="successCount">0</strong>
+                <article class="panel">
+
+                    <div class="panel-head">
+
+                        <div>
+                            <h2>Connection Health</h2>
+                            <p>Current browser session</p>
+                        </div>
+
                     </div>
-                    <div>
-                        <span>Failed</span>
-                        <strong id="failureCount">0</strong>
+
+                    <div class="health-body">
+
+                        <div class="ring" data-ring>
+
+                            <div>
+                                <strong data-field="rate">—</strong>
+                                <small>Success Rate</small>
+                            </div>
+
+                        </div>
+
+                        <div class="mini-stats">
+
+                            <div>
+                                <span class="legend green"></span>
+                                Successful
+                                <strong data-field="success">0</strong>
+                            </div>
+
+                            <div>
+                                <span class="legend red"></span>
+                                Failed
+                                <strong data-field="failed">0</strong>
+                            </div>
+
+                        </div>
+
                     </div>
-                </div>
-            </article>
+
+                </article>
+
+                <!-- Runtime Details -->
+
+                <article class="panel">
+
+                    <h2>Runtime Details</h2>
+
+                    <dl class="runtime-list">
+
+                        <div>
+                            <dt>Environment</dt>
+                            <dd data-field="environment">—</dd>
+                        </div>
+
+                        <div>
+                            <dt>Operating System</dt>
+                            <dd data-field="platform">—</dd>
+                        </div>
+
+                        <div>
+                            <dt>Build Number</dt>
+                            <dd data-field="build">—</dd>
+                        </div>
+
+                    </dl>
+
+                </article>
+
+            </div>
 
         </section>
 
-        <section class="panel pipeline-panel" id="pipeline">
-            <div class="section-heading">
+        <!-- Quick Navigation -->
+
+        <section class="quick-grid">
+
+            <a class="panel quick" href="pipeline.html">
+
+                <span class="metric-icon">⑂</span>
+
                 <div>
-                    <h2>CI/CD Architecture</h2>
-                    <p class="muted">Automated deployment workflow</p>
-                </div>
-                <span class="tag">CI/CD</span>
-            </div>
-
-            <div class="pipeline">
-
-                <div class="pipeline-step">
-                    <div class="step-icon">⑂</div>
-                    <h3>GitHub</h3>
-                    <small>Source Code</small>
+                    <h2>CI/CD Pipeline</h2>
+                    <p>Explore the automated deployment workflow.</p>
                 </div>
 
-                <span class="arrow">→</span>
+                <span class="next">→</span>
 
-                <div class="pipeline-step">
-                    <div class="step-icon">⚙</div>
-                    <h3>Jenkins</h3>
-                    <small>Automation</small>
-                </div>
+            </a>
 
-                <span class="arrow">→</span>
+            <a class="panel quick" href="activity.html">
 
-                <div class="pipeline-step">
-                    <div class="step-icon">⬡</div>
-                    <h3>Docker</h3>
-                    <small>Build & Test</small>
-                </div>
+                <span class="metric-icon">≡</span>
 
-                <span class="arrow">→</span>
-
-                <div class="pipeline-step">
-                    <div class="step-icon">☁</div>
-                    <h3>Render</h3>
-                    <small>Deployment</small>
-                </div>
-
-                <span class="arrow">→</span>
-
-                <div class="pipeline-step">
-                    <div class="step-icon">♡</div>
-                    <h3>Health</h3>
-                    <small>Verification</small>
-                </div>
-
-            </div>
-        </section>
-
-        <section class="panel" id="activity">
-            <div class="section-heading">
                 <div>
-                    <h2>Recent Activity</h2>
-                    <p class="muted">Live API monitoring events</p>
+                    <h2>Activity Logs</h2>
+                    <p>Inspect and export API request history.</p>
                 </div>
-                <button id="clearLogs">Clear logs</button>
-            </div>
 
-            <div id="logs" class="logs">
-                <p class="muted">Waiting for monitoring events...</p>
-            </div>
+                <span class="next">→</span>
+
+            </a>
+
         </section>
 
-        <section class="tech-stack">
-            <span>POWERED BY</span>
-            <div>GitHub</div>
-            <div>Jenkins</div>
-            <div>Docker</div>
-            <div>Bash</div>
-            <div>Node.js</div>
-            <div>Render</div>
-        </section>
+        <!-- Footer -->
 
         <footer>
-            <p>AutoDeploy — Automated CI/CD Infrastructure</p>
-            <p>Designed & Developed by Kush Bhardwaj</p>
+
+            <span>
+                AutoDeploy © 2026 |
+                Developed by Kush Bhardwaj
+            </span>
+
+            <span>
+                GitHub · Jenkins · Docker · Bash · Render
+            </span>
+
         </footer>
 
     </main>
 
-    <script src="script.js"></script>
 </body>
 </html>
