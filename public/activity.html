@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Activity Logs | AutoDeploy</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+
+</head>
+
+<body data-page="activity">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <a class="brand" href="index.html">
+
+            <span class="brand-mark">A<span>.</span></span>
+
+            <span>
+                AutoDeploy
+                <small>DevOps Console</small>
+            </span>
+
+        </a>
+
+        <nav>
+
+            <a href="index.html" class="nav-link">
+                <span class="nav-icon">▦</span>
+                Overview
+            </a>
+
+            <a href="monitoring.html" class="nav-link">
+                <span class="nav-icon">⌁</span>
+                Monitoring
+            </a>
+
+            <a href="pipeline.html" class="nav-link">
+                <span class="nav-icon">⑂</span>
+                CI/CD Pipeline
+            </a>
+
+            <a href="activity.html" class="nav-link active"
+               aria-current="page">
+                <span class="nav-icon">≡</span>
+                Activity Logs
+            </a>
+
+        </nav>
+
+        <div class="side-resources">
+
+            <p>RESOURCES</p>
+
+            <a href="https://github.com/kushbj101-ai/Autodeploy"
+               target="_blank" rel="noopener noreferrer">
+                GitHub Repository ↗
+            </a>
+
+            <a href="https://dashboard.render.com/"
+               target="_blank" rel="noopener noreferrer">
+                Render Console ↗
+            </a>
+
+        </div>
+
+        <div class="side-bottom">
+
+            <span class="status-dot" data-dot></span>
+
+            <div>
+                <strong data-connection>Connecting</strong>
+
+                <small>Application API</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+
+    <main>
+
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                AutoDeploy <span>/</span> Activity Logs
+            </div>
+
+            <div class="toolbar">
+
+                <span class="live-pill">
+
+                    <span class="status-dot" data-dot></span>
+
+                    <span data-connection>Connecting</span>
+
+                </span>
+
+                <button id="refreshBtn" class="button">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+        </header>
+
+        <section class="page-heading">
+
+            <div>
+
+                <h1>Activity Logs</h1>
+
+                <p>
+                    Monitor application requests,
+                    connection events and response history.
+                </p>
+
+            </div>
+
+            <span class="updated" data-updated>
+                Waiting for API
+            </span>
+
+        </section>
+
+        <!-- Activity Statistics -->
+
+        <section class="metrics four">
+
+            <article class="panel metric">
+
+                <div class="metric-icon">✓</div>
+
+                <p>Successful Requests</p>
+
+                <strong data-field="success">0</strong>
+
+                <small>Current browser session</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">✕</div>
+
+                <p>Failed Requests</p>
+
+                <strong data-field="failed">0</strong>
+
+                <small>Current browser session</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">⌁</div>
+
+                <p>Success Rate</p>
+
+                <strong data-field="rate">—</strong>
+
+                <small>Observed connection reliability</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">≡</div>
+
+                <p>Recorded Events</p>
+
+                <strong data-field="events">0</strong>
+
+                <small>Up to 100 recent events</small>
+
+            </article>
+
+        </section>
+
+        <!-- Activity Log Table -->
+
+        <section class="panel">
+
+            <div class="panel-head activity-head">
+
+                <div>
+
+                    <h2>Live Activity History</h2>
+
+                    <p>
+                        Recent requests to the application
+                        status endpoint.
+                    </p>
+
+                </div>
+
+                <div class="actions">
+
+                    <button class="button"
+                            id="exportLogs"
+                            type="button">
+
+                        Export CSV
+
+                    </button>
+
+                    <button class="button danger"
+                            id="clearLogs"
+                            type="button">
+
+                        Clear Logs
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Filters -->
+
+            <div class="filter-row">
+
+                <label for="logFilter">
+                    Filter by Status:
+                </label>
+
+                <select id="logFilter">
+
+                    <option value="all">
+                        All Requests
+                    </option>
+
+                    <option value="ok">
+                        Successful
+                    </option>
+
+                    <option value="error">
+                        Failed
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Log Table -->
+
+            <div class="table-scroll">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Time</th>
+
+                            <th>Status</th>
+
+                            <th>Activity</th>
+
+                            <th>Response Time</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="logs">
+
+                        <!-- Live logs generated by script.js -->
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="emptyLogs" class="empty">
+
+                Waiting for application monitoring events...
+
+            </div>
+
+            <p class="footnote">
+
+                Logs are collected from the current browser
+                session. Clearing logs does not reset the
+                connection success and failure counters.
+
+            </p>
+
+        </section>
+
+        <footer>
+
+            <span>AutoDeploy | Kush Bhardwaj</span>
+
+            <span>Jenkins · Docker · Bash · Render</span>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

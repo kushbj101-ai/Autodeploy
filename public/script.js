@@ -1,300 +1,731 @@
 
-const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "autodeploy-console-v2";
 
-let successCount = 0;
-let failureCount = 0;
-let latencyHistory = [];
-let serverUptime = null;
-let uptimeReceivedAt = 0;
+let session = {
+    success: 0,
+    failed: 0,
+    samples: [],
+    logs: []
+};
+
+try {
+    const saved = JSON.parse(
+        sessionStorage.getItem(STORAGE_KEY)
+    );
+
+    if (
+        saved &&
+        Array.isArray(saved.samples) &&
+        Array.isArray(saved.logs) &&
+        Number.isFinite(saved.success) &&
+        Number.isFinite(saved.failed)
+    ) {
+        session = saved;
+    }
+} catch (error) {
+    console.warn("Session storage unavailable.");
+}
+
 let connected = false;
 let loading = false;
+let serverUptime = null;
+let uptimeReceivedAt = 0;
+
+function get(id) {
+    return document.getElementById(id);
+}
+
+function setField(name, value) {
+    document
+        .querySelectorAll(`[data-field="${name}"]`)
+        .forEach(element => {
+            element.textContent = value;
+        });
+}
+
+function setText(selector, value) {
+    document.querySelectorAll(selector).forEach(element => {
+        element.textContent = value;
+    });
+}
+
+function saveSession() {
+    try {
+        sessionStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(session)
+        );
+    } catch (error) {
+        console.warn("Unable to save monitoring history.");
+    }
+}
+
+/* =========================
+   UPTIME FORMATTER
+========================= */
 
 function formatUptime(seconds) {
+
     seconds = Math.max(0, Math.floor(seconds));
 
     const days = Math.floor(seconds / 86400);
-    const hours = Math.floor((seconds % 86400) / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
+
+    const hours = Math.floor(
+        (seconds % 86400) / 3600
+    );
+
+    const minutes = Math.floor(
+        (seconds % 3600) / 60
+    );
+
     const secs = seconds % 60;
 
     return `${days ? days + "d " : ""}${hours}h ${minutes}m ${secs}s`;
 }
 
-function addLog(message, success = true) {
-    const logs = $("logs");
+/* =========================
+   CONNECTION STATUS
+========================= */
 
-    if (!logs.querySelector(".log-entry")) {
-        logs.replaceChildren();
-    }
+function updateConnection(isOnline) {
 
-    const entry = document.createElement("div");
-    entry.className = "log-entry";
+    connected = isOnline;
 
-    const icon = document.createElement("span");
-    icon.className = success ? "log-success" : "log-error";
-    icon.textContent = success ? "●" : "✕";
+    setText(
+        "[data-connection]",
+        isOnline ? "Connected" : "Unreachable"
+    );
 
-    const text = document.createElement("span");
-    text.textContent = message;
+    setText(
+        "[data-hero]",
+        isOnline
+            ? "Application is responding"
+            : "Application unavailable"
+    );
 
-    const time = document.createElement("time");
-    time.textContent = new Date().toLocaleTimeString();
+    document.querySelectorAll("[data-dot]")
+        .forEach(dot => {
 
-    entry.append(icon, text, time);
-    logs.prepend(entry);
+            dot.classList.toggle("online", isOnline);
 
-    while (logs.children.length > 15) {
-        logs.lastElementChild.remove();
-    }
+            dot.classList.toggle("offline", !isOnline);
+
+        });
+
+    document
+        .querySelectorAll('[data-field="status"]')
+        .forEach(element => {
+
+            element.classList.toggle(
+                "offline",
+                !isOnline
+            );
+
+        });
+
 }
+
+/* =========================
+   HEALTH STATISTICS
+========================= */
 
 function updateHealth() {
-    const total = successCount + failureCount;
+
+    const total =
+        session.success + session.failed;
 
     const percentage = total
-        ? Math.round((successCount / total) * 100)
+        ? Math.round((session.success / total) * 100)
         : 0;
 
-    $("healthPercent").textContent = `${percentage}%`;
-    $("successCount").textContent = successCount;
-    $("failureCount").textContent = failureCount;
+    setField(
+        "rate",
+        total ? percentage + "%" : "—"
+    );
 
-    $("healthRing").style.background =
-        `conic-gradient(
-            #34d399 ${percentage}%,
-            #263247 ${percentage}%
-        )`;
+    setField("success", session.success);
+    setField("failed", session.failed);
+    setField("events", session.logs.length);
+
+    document.querySelectorAll("[data-ring]")
+        .forEach(ring => {
+
+            ring.style.background = total
+                ? `conic-gradient(
+                    #7ce5d4 ${percentage}%,
+                    #ff899d ${percentage}% 100%
+                )`
+                : "#29374d";
+
+        });
+
+    const values = session.samples.map(
+        sample => sample.ms
+    ).filter(Number.isFinite);
+
+    if (values.length > 0) {
+
+        const minimum = Math.min(...values);
+        const maximum = Math.max(...values);
+
+        const average = Math.round(
+            values.reduce((a, b) => a + b, 0)
+            / values.length
+        );
+
+        setField("min", minimum + " ms");
+        setField("max", maximum + " ms");
+        setField("avg", average + " ms");
+
+    }
+
+    setField("samples", values.length);
+
 }
+
+/* =========================
+   ACTIVITY LOGS
+========================= */
+
+function addLog(type, message, latency = null) {
+
+    session.logs.unshift({
+        at: Date.now(),
+        type: type,
+        message: message,
+        ms: latency
+    });
+
+    session.logs = session.logs.slice(0, 100);
+
+    saveSession();
+
+    renderLogs();
+
+}
+
+function renderLogs() {
+
+    const logs = get("logs");
+
+    if (!logs) return;
+
+    logs.replaceChildren();
+
+    const filter = get("logFilter")?.value || "all";
+
+    const filteredLogs = session.logs.filter(log =>
+        filter === "all" || log.type === filter
+    );
+
+    filteredLogs.forEach(log => {
+
+        const row = document.createElement("tr");
+
+        const time = document.createElement("td");
+
+        time.textContent =
+            new Date(log.at).toLocaleTimeString();
+
+        const result = document.createElement("td");
+
+        const badge = document.createElement("span");
+
+        badge.className =
+            log.type === "ok"
+                ? "event-label"
+                : "event-label error";
+
+        badge.textContent =
+            log.type === "ok" ? "Success" : "Failed";
+
+        result.appendChild(badge);
+
+        const message = document.createElement("td");
+
+        message.textContent = log.message;
+
+        const latency = document.createElement("td");
+
+        latency.textContent =
+            log.ms === null ? "—" : log.ms + " ms";
+
+        row.append(time, result, message, latency);
+
+        logs.appendChild(row);
+
+    });
+
+    const emptyLogs = get("emptyLogs");
+
+    if (emptyLogs) {
+
+        emptyLogs.hidden = filteredLogs.length > 0;
+
+        emptyLogs.textContent = session.logs.length
+            ? "No matching requests."
+            : "No activity recorded yet.";
+
+    }
+
+    if (get("exportLogs")) {
+
+        get("exportLogs").disabled =
+            session.logs.length === 0;
+
+    }
+
+}
+
+/* =========================
+   RESPONSE TIME CHART
+========================= */
 
 function drawChart() {
-    const canvas = $("latencyChart");
-    const ctx = canvas.getContext("2d");
 
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
+    document.querySelectorAll("[data-chart]")
+        .forEach(canvas => {
 
-    if (!width || !height) return;
+            const ctx = canvas.getContext("2d");
 
-    const dpr = window.devicePixelRatio || 1;
+            const width = canvas.clientWidth;
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+            const height = canvas.clientHeight;
 
-    ctx.scale(dpr, dpr);
+            if (!width || !height) return;
 
-    const padding = 42;
-    const bottom = height - 20;
-    const chartHeight = height - 35;
-    const chartWidth = width - padding - 12;
+            const dpr = window.devicePixelRatio || 1;
 
-    const max = Math.max(100, ...latencyHistory) * 1.2;
+            canvas.width = width * dpr;
 
-    ctx.font = "10px Segoe UI";
-    ctx.lineWidth = 1;
+            canvas.height = height * dpr;
 
-    for (let i = 0; i <= 4; i++) {
-        const y = bottom - (chartHeight * i / 4);
+            ctx.scale(dpr, dpr);
 
-        ctx.strokeStyle = "#263247";
-        ctx.setLineDash([4, 4]);
+            const history = session.samples.map(
+                item => item.ms
+            );
 
-        ctx.beginPath();
-        ctx.moveTo(padding, y);
-        ctx.lineTo(width - 10, y);
-        ctx.stroke();
+            const left = 48;
 
-        ctx.fillStyle = "#8493ab";
-        ctx.fillText(`${Math.round(max * i / 4)}ms`, 0, y + 3);
-    }
+            const right = width - 12;
 
-    ctx.setLineDash([]);
+            const top = 15;
 
-    if (!latencyHistory.length) {
-        ctx.fillStyle = "#8493ab";
-        ctx.fillText("Waiting for data...", padding + 15, height / 2);
-        return;
-    }
+            const bottom = height - 25;
 
-    const points = latencyHistory.map((value, index) => ({
-        x: padding + (
-            index / Math.max(latencyHistory.length - 1, 1)
-        ) * chartWidth,
-        y: bottom - (value / max) * chartHeight
-    }));
+            const max = Math.max(
+                100,
+                ...history
+            ) * 1.2;
 
-    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            ctx.font = "11px Segoe UI";
 
-    gradient.addColorStop(0, "rgba(129,140,248,0.35)");
-    gradient.addColorStop(1, "rgba(129,140,248,0)");
+            ctx.lineWidth = 1;
 
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, bottom);
+            // Chart grid
 
-    points.forEach(point => ctx.lineTo(point.x, point.y));
+            for (let i = 0; i <= 4; i++) {
 
-    ctx.lineTo(points[points.length - 1].x, bottom);
-    ctx.closePath();
-    ctx.fillStyle = gradient;
-    ctx.fill();
+                const y =
+                    bottom - (bottom - top) * i / 4;
 
-    ctx.beginPath();
+                ctx.strokeStyle = "#28384e";
 
-    points.forEach((point, index) => {
-        if (index === 0) {
-            ctx.moveTo(point.x, point.y);
-        } else {
-            ctx.lineTo(point.x, point.y);
-        }
-    });
+                ctx.setLineDash([4, 4]);
 
-    ctx.strokeStyle = "#818cf8";
-    ctx.lineWidth = 2.5;
-    ctx.lineJoin = "round";
-    ctx.stroke();
+                ctx.beginPath();
 
-    points.forEach(point => {
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
-        ctx.fillStyle = "#a5b4fc";
-        ctx.fill();
-    });
+                ctx.moveTo(left, y);
+
+                ctx.lineTo(right, y);
+
+                ctx.stroke();
+
+                ctx.fillStyle = "#9baec6";
+
+                ctx.fillText(
+                    Math.round(max * i / 4),
+                    3,
+                    y + 3
+                );
+
+            }
+
+            ctx.setLineDash([]);
+
+            if (!history.length) {
+
+                ctx.fillStyle = "#9baec6";
+
+                ctx.fillText(
+                    "Waiting for measured data...",
+                    left,
+                    height / 2
+                );
+
+                return;
+
+            }
+
+            const points = history.map((value, index) => ({
+
+                x: left +
+                    (index / Math.max(history.length - 1, 1))
+                    * (right - left),
+
+                y: bottom -
+                    (value / max) * (bottom - top)
+
+            }));
+
+            // Chart gradient
+
+            const gradient = ctx.createLinearGradient(
+                0, top, 0, bottom
+            );
+
+            gradient.addColorStop(
+                0,
+                "rgba(124,229,212,0.30)"
+            );
+
+            gradient.addColorStop(
+                1,
+                "rgba(124,229,212,0)"
+            );
+
+            ctx.beginPath();
+
+            ctx.moveTo(points[0].x, bottom);
+
+            points.forEach(point => {
+                ctx.lineTo(point.x, point.y);
+            });
+
+            ctx.lineTo(
+                points[points.length - 1].x,
+                bottom
+            );
+
+            ctx.closePath();
+
+            ctx.fillStyle = gradient;
+
+            ctx.fill();
+
+            // Chart line
+
+            ctx.beginPath();
+
+            points.forEach((point, index) => {
+
+                if (index === 0) {
+                    ctx.moveTo(point.x, point.y);
+                } else {
+                    ctx.lineTo(point.x, point.y);
+                }
+
+            });
+
+            ctx.strokeStyle = "#7ce5d4";
+
+            ctx.lineWidth = 2.5;
+
+            ctx.lineJoin = "round";
+
+            ctx.stroke();
+
+            points.forEach(point => {
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    point.x,
+                    point.y,
+                    3,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle = "#a9f1df";
+
+                ctx.fill();
+
+            });
+
+        });
+
+    setText(
+        "[data-chart-caption]",
+        session.samples.length
+            ? `${session.samples.length} measured samples · Successful requests only`
+            : "Waiting for measured data..."
+    );
+
 }
 
+/* =========================
+   FETCH LIVE API DATA
+========================= */
+
 async function fetchStatus() {
+
     if (loading) return;
 
     loading = true;
-    $("refreshBtn").disabled = true;
-    $("refreshBtn").textContent = "Refreshing...";
+
+    const refreshButton = get("refreshBtn");
+
+    if (refreshButton) {
+
+        refreshButton.disabled = true;
+
+        refreshButton.textContent = "Refreshing...";
+
+    }
 
     const start = performance.now();
+
     const controller = new AbortController();
 
-    const timeout = setTimeout(() => controller.abort(), 30000);
+    const timeout = setTimeout(() => {
+        controller.abort();
+    }, 30000);
 
     try {
+
         const response = await fetch("/api/status", {
+
             cache: "no-store",
+
             signal: controller.signal
+
         });
 
         if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+
+            throw new Error(
+                `HTTP error: ${response.status}`
+            );
+
         }
 
         const data = await response.json();
-        const latency = Math.round(performance.now() - start);
 
-        $("status").textContent = data.status ?? "Unknown";
-        $("version").textContent = data.version ?? "--";
-        $("environment").textContent = data.environment ?? "--";
-        $("platform").textContent = data.platform ?? "--";
-        $("build").textContent = data.build ?? "--";
-
-        connected = true;
-
-        serverUptime = Number(data.uptime);
-
-        if (!Number.isFinite(serverUptime)) {
-            serverUptime = null;
+        if (!data || typeof data.status !== "string") {
+            throw new Error("Invalid API response");
         }
+
+        const latency = Math.round(
+            performance.now() - start
+        );
+
+        // Display API data
+
+        setField("status", data.status ?? "Unknown");
+
+        setField("version", data.version ?? "—");
+
+        setField(
+            "environment",
+            data.environment ?? "—"
+        );
+
+        setField("platform", data.platform ?? "—");
+
+        setField("build", data.build ?? "—");
+
+        setField("latency", latency);
+
+        setField("latencyMs", latency + " ms");
+
+        serverUptime =
+            typeof data.uptime === "number" &&
+            Number.isFinite(data.uptime)
+                ? data.uptime
+                : null;
 
         uptimeReceivedAt = performance.now();
 
-        $("uptime").textContent = serverUptime === null
-            ? "--"
-            : formatUptime(serverUptime);
+        setField(
+            "uptime",
+            serverUptime !== null
+                ? formatUptime(serverUptime)
+                : "—"
+        );
 
-        $("status").style.color = "#34d399";
-        $("heroStatus").textContent = "Application is responding";
-        $("connection").textContent = "LIVE CONNECTION";
-        $("connection").style.color = "#34d399";
-        $("statusDot").classList.remove("offline");
+        updateConnection(true);
 
-        $("lastUpdated").textContent =
-            `Last updated: ${new Date().toLocaleTimeString()}`;
+        session.success++;
 
-        $("latency").textContent = latency;
+        session.samples.push({
+            at: Date.now(),
+            ms: latency
+        });
 
-        latencyHistory.push(latency);
+        session.samples =
+            session.samples.slice(-40);
 
-        if (latencyHistory.length > 20) {
-            latencyHistory.shift();
-        }
-
-        successCount++;
-
-        addLog(`API request successful — ${latency} ms`);
+        addLog(
+            "ok",
+            "API request successful",
+            latency
+        );
 
     } catch (error) {
-        connected = false;
-        failureCount++;
 
-        $("status").textContent = "Unreachable";
-        $("status").style.color = "#fb7185";
+        updateConnection(false);
 
-        ["version", "environment", "uptime", "platform", "build"]
-            .forEach(id => $(id).textContent = "--");
+        serverUptime = null;
 
-        $("latency").textContent = "--";
+        session.failed++;
 
-        $("heroStatus").textContent = "Application unavailable";
-        $("connection").textContent = "CONNECTION LOST";
-        $("connection").style.color = "#fb7185";
-        $("statusDot").classList.add("offline");
+        setField("status", "Unreachable");
 
-        $("lastUpdated").textContent =
-            `Last attempt: ${new Date().toLocaleTimeString()}`;
+        [
+            "version",
+            "environment",
+            "platform",
+            "build",
+            "uptime",
+            "latency",
+            "latencyMs"
+        ].forEach(field => setField(field, "—"));
 
-        addLog("API request failed — retrying automatically", false);
+        addLog(
+            "error",
+            "API request failed: " + error.message
+        );
 
         console.error(error);
 
     } finally {
+
         clearTimeout(timeout);
 
+        setText(
+            "[data-updated]",
+            "Last check: " +
+            new Date().toLocaleTimeString()
+        );
+
+        saveSession();
+
         updateHealth();
+
         drawChart();
 
         loading = false;
-        $("refreshBtn").disabled = false;
-        $("refreshBtn").textContent = "↻ Refresh";
+
+        if (refreshButton) {
+
+            refreshButton.disabled = false;
+
+            refreshButton.textContent = "↻ Refresh";
+
+        }
+
     }
+
 }
 
-$("refreshBtn").addEventListener("click", fetchStatus);
+/* =========================
+   USER CONTROLS
+========================= */
 
-$("clearLogs").addEventListener("click", () => {
-    $("logs").replaceChildren();
+get("refreshBtn")?.addEventListener(
+    "click",
+    fetchStatus
+);
 
-    const message = document.createElement("p");
-    message.className = "muted";
-    message.textContent = "Activity logs cleared.";
+get("logFilter")?.addEventListener(
+    "change",
+    renderLogs
+);
 
-    $("logs").appendChild(message);
+get("clearLogs")?.addEventListener("click", () => {
+
+    session.logs = [];
+
+    saveSession();
+
+    renderLogs();
+
+    updateHealth();
+
 });
 
-document.querySelectorAll(".sidebar nav a[href^='#']")
-    .forEach(link => {
-        link.addEventListener("click", () => {
-            document.querySelectorAll(".sidebar nav a")
-                .forEach(item => item.classList.remove("active"));
+/* CSV Export */
 
-            link.classList.add("active");
-        });
-    });
+get("exportLogs")?.addEventListener("click", () => {
+
+    const escapeCSV = value =>
+        '"' + String(value ?? "")
+            .replace(/"/g, '""') + '"';
+
+    const rows = session.logs.map(log => [
+
+        new Date(log.at).toISOString(),
+        log.type,
+        log.message,
+        log.ms
+
+    ].map(escapeCSV).join(","));
+
+    const csv = [
+        "Time,Result,Event,Latency",
+        ...rows
+    ].join("\n");
+
+    const blob = new Blob(
+        [csv],
+        { type: "text/csv" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "autodeploy-activity.csv";
+
+    link.click();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1000);
+
+});
+
+/* =========================
+   AUTOMATIC REFRESH
+========================= */
 
 window.addEventListener("resize", drawChart);
 
 setInterval(() => {
+
     if (connected && serverUptime !== null) {
+
         const elapsed =
             (performance.now() - uptimeReceivedAt) / 1000;
 
-        $("uptime").textContent =
-            formatUptime(serverUptime + elapsed);
+        setField(
+            "uptime",
+            formatUptime(serverUptime + elapsed)
+        );
+
     }
+
 }, 1000);
+
+updateHealth();
+
+renderLogs();
+
+drawChart();
 
 fetchStatus();
 

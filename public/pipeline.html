@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CI/CD Pipeline | AutoDeploy</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+</head>
+
+<body data-page="pipeline">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <a class="brand" href="index.html">
+
+            <span class="brand-mark">A<span>.</span></span>
+
+            <span>
+                AutoDeploy
+                <small>DevOps Console</small>
+            </span>
+
+        </a>
+
+        <nav>
+
+            <a href="index.html" class="nav-link">
+                <span class="nav-icon">▦</span>
+                Overview
+            </a>
+
+            <a href="monitoring.html" class="nav-link">
+                <span class="nav-icon">⌁</span>
+                Monitoring
+            </a>
+
+            <a href="pipeline.html" class="nav-link active"
+               aria-current="page">
+                <span class="nav-icon">⑂</span>
+                CI/CD Pipeline
+            </a>
+
+            <a href="activity.html" class="nav-link">
+                <span class="nav-icon">≡</span>
+                Activity Logs
+            </a>
+
+        </nav>
+
+        <div class="side-resources">
+
+            <p>RESOURCES</p>
+
+            <a href="https://github.com/kushbj101-ai/Autodeploy"
+               target="_blank" rel="noopener noreferrer">
+                GitHub Repository ↗
+            </a>
+
+            <a href="https://dashboard.render.com/"
+               target="_blank" rel="noopener noreferrer">
+                Render Console ↗
+            </a>
+
+        </div>
+
+        <div class="side-bottom">
+
+            <span class="status-dot" data-dot></span>
+
+            <div>
+                <strong data-connection>Connecting</strong>
+                <small>Application API</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+
+    <main>
+
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                AutoDeploy <span>/</span> CI/CD Pipeline
+            </div>
+
+            <div class="toolbar">
+
+                <span class="live-pill">
+                    <span class="status-dot" data-dot></span>
+                    <span data-connection>Connecting</span>
+                </span>
+
+                <button id="refreshBtn" class="button">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+        </header>
+
+        <section class="page-heading">
+
+            <div>
+
+                <h1>CI/CD Pipeline</h1>
+
+                <p>
+                    Automated application delivery architecture
+                    and Jenkins pipeline stages.
+                </p>
+
+            </div>
+
+            <span class="updated" data-updated>
+                Waiting for API
+            </span>
+
+        </section>
+
+        <!-- Architecture Diagram -->
+
+        <section class="panel architecture">
+
+            <div class="panel-head">
+
+                <div>
+
+                    <h2>End-to-End CI/CD Architecture</h2>
+
+                    <p>From source code to cloud deployment</p>
+
+                </div>
+
+                <span class="neutral-tag">SCM Polling</span>
+
+            </div>
+
+            <div class="flow">
+
+                <div class="flow-node">
+
+                    <div class="flow-symbol">G</div>
+
+                    <strong>GitHub</strong>
+
+                    <small>Source Code</small>
+
+                </div>
+
+                <span class="flow-arrow">→</span>
+
+                <div class="flow-node">
+
+                    <div class="flow-symbol jenkins">J</div>
+
+                    <strong>Jenkins</strong>
+
+                    <small>CI/CD Automation</small>
+
+                </div>
+
+                <span class="flow-arrow">→</span>
+
+                <div class="flow-node">
+
+                    <div class="flow-symbol docker">D</div>
+
+                    <strong>Docker</strong>
+
+                    <small>Build & Test</small>
+
+                </div>
+
+                <span class="flow-arrow">→</span>
+
+                <div class="flow-node">
+
+                    <div class="flow-symbol render">R</div>
+
+                    <strong>Render</strong>
+
+                    <small>Cloud Deployment</small>
+
+                </div>
+
+                <span class="flow-arrow">→</span>
+
+                <div class="flow-node">
+
+                    <div class="flow-symbol verify">✓</div>
+
+                    <strong>Verification</strong>
+
+                    <small>Health & Git Commit</small>
+
+                </div>
+
+            </div>
+
+            <div class="callout">
+
+                <strong>Automated Deployment Verification</strong>
+
+                <p>
+                    Jenkins compares the expected Git commit
+                    with the deployed Git commit before
+                    declaring the pipeline successful.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Pipeline Configuration -->
+
+        <section class="metrics four">
+
+            <article class="panel metric">
+
+                <div class="metric-icon">⑂</div>
+
+                <p>Source Branch</p>
+
+                <strong>main</strong>
+
+                <small>GitHub repository</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">◉</div>
+
+                <p>Pipeline Stages</p>
+
+                <strong>6</strong>
+
+                <small>Including cleanup</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">⌁</div>
+
+                <p>SCM Polling Interval</p>
+
+                <strong>2 min</strong>
+
+                <small>Automatic change detection</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">⬡</div>
+
+                <p>Deployment Platform</p>
+
+                <strong>Render</strong>
+
+                <small>Docker cloud hosting</small>
+
+            </article>
+
+        </section>
+
+        <!-- Pipeline Stages -->
+
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Jenkins Pipeline Stages</h2>
+
+                    <p>
+                        Configured automation workflow
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="stage-list">
+
+                <article class="stage">
+
+                    <span class="stage-num">01</span>
+
+                    <div>
+
+                        <h3>Source Code Checkout</h3>
+
+                        <p>
+                            Fetch source code from GitHub
+                            and capture the expected commit.
+                        </p>
+
+                    </div>
+
+                    <code>checkout scm</code>
+
+                </article>
+
+                <article class="stage">
+
+                    <span class="stage-num">02</span>
+
+                    <div>
+
+                        <h3>Docker Image Build</h3>
+
+                        <p>
+                            Build and tag the container image
+                            using the Jenkins build number.
+                        </p>
+
+                    </div>
+
+                    <code>build.sh</code>
+
+                </article>
+
+                <article class="stage">
+
+                    <span class="stage-num">03</span>
+
+                    <div>
+
+                        <h3>Container Testing</h3>
+
+                        <p>
+                            Run a temporary container and
+                            validate its health endpoint.
+                        </p>
+
+                    </div>
+
+                    <code>test.sh</code>
+
+                </article>
+
+                <article class="stage">
+
+                    <span class="stage-num">04</span>
+
+                    <div>
+
+                        <h3>Cloud Deployment</h3>
+
+                        <p>
+                            Trigger Render deployment using
+                            securely stored Jenkins credentials.
+                        </p>
+
+                    </div>
+
+                    <code>deploy.sh</code>
+
+                </article>
+
+                <article class="stage">
+
+                    <span class="stage-num">05</span>
+
+                    <div>
+
+                        <h3>Deployment Verification</h3>
+
+                        <p>
+                            Verify application health and
+                            match the deployed Git commit.
+                        </p>
+
+                    </div>
+
+                    <code>healthcheck.sh</code>
+
+                </article>
+
+                <article class="stage">
+
+                    <span class="stage-num">06</span>
+
+                    <div>
+
+                        <h3>Resource Cleanup</h3>
+
+                        <p>
+                            Remove temporary testing containers
+                            and report the pipeline result.
+                        </p>
+
+                    </div>
+
+                    <code>cleanup.sh</code>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- External Resources -->
+
+        <section class="two-col equal">
+
+            <article class="panel">
+
+                <h2>Source Code Repository</h2>
+
+                <p class="secondary">
+                    Explore the application source code,
+                    Jenkinsfile and automation scripts.
+                </p>
+
+                <br>
+
+                <a class="button"
+                   href="https://github.com/kushbj101-ai/Autodeploy"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Open GitHub Repository ↗
+                </a>
+
+            </article>
+
+            <article class="panel">
+
+                <h2>Cloud Deployment</h2>
+
+                <p class="secondary">
+                    View deployment history and live service
+                    information through Render.
+                </p>
+
+                <br>
+
+                <a class="button"
+                   href="https://dashboard.render.com/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Open Render Console ↗
+                </a>
+
+            </article>
+
+        </section>
+
+        <p class="footnote">
+            The architecture represents the configured pipeline.
+            Live Jenkins build results are available
+            in your Jenkins console.
+        </p>
+
+        <footer>
+
+            <span>AutoDeploy | Kush Bhardwaj</span>
+
+            <span>Jenkins · Docker · Bash · Render</span>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

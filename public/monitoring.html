@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monitoring | AutoDeploy</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body data-page="monitoring">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <a class="brand" href="index.html">
+            <span class="brand-mark">A<span>.</span></span>
+
+            <span>
+                AutoDeploy
+                <small>DevOps Console</small>
+            </span>
+        </a>
+
+        <nav>
+
+            <a href="index.html" class="nav-link">
+                <span class="nav-icon">▦</span>
+                Overview
+            </a>
+
+            <a href="monitoring.html" class="nav-link active"
+               aria-current="page">
+                <span class="nav-icon">⌁</span>
+                Monitoring
+            </a>
+
+            <a href="pipeline.html" class="nav-link">
+                <span class="nav-icon">⑂</span>
+                CI/CD Pipeline
+            </a>
+
+            <a href="activity.html" class="nav-link">
+                <span class="nav-icon">≡</span>
+                Activity Logs
+            </a>
+
+        </nav>
+
+        <div class="side-resources">
+
+            <p>RESOURCES</p>
+
+            <a href="https://github.com/kushbj101-ai/Autodeploy"
+               target="_blank" rel="noopener noreferrer">
+                GitHub Repository ↗
+            </a>
+
+            <a href="https://dashboard.render.com/"
+               target="_blank" rel="noopener noreferrer">
+                Render Console ↗
+            </a>
+
+        </div>
+
+        <div class="side-bottom">
+
+            <span class="status-dot" data-dot></span>
+
+            <div>
+                <strong data-connection>Connecting</strong>
+                <small>Application API</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+
+    <main>
+
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                AutoDeploy <span>/</span> Monitoring
+            </div>
+
+            <div class="toolbar">
+
+                <span class="live-pill">
+                    <span class="status-dot" data-dot></span>
+                    <span data-connection>Connecting</span>
+                </span>
+
+                <button id="refreshBtn" class="button">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+        </header>
+
+        <section class="page-heading">
+
+            <div>
+                <h1>Application Monitoring</h1>
+
+                <p>
+                    Monitor application performance,
+                    availability and API response times.
+                </p>
+            </div>
+
+            <span class="updated" data-updated>
+                Waiting for API
+            </span>
+
+        </section>
+
+        <!-- Monitoring Cards -->
+
+        <section class="metrics four">
+
+            <article class="panel metric">
+
+                <div class="metric-icon">⌁</div>
+
+                <p>Response Time</p>
+
+                <strong data-field="latencyMs">—</strong>
+
+                <small>Latest successful API request</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">◷</div>
+
+                <p>Server Uptime</p>
+
+                <strong data-field="uptime">—</strong>
+
+                <small>Application running duration</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">✓</div>
+
+                <p>Successful Requests</p>
+
+                <strong data-field="success">0</strong>
+
+                <small>Current browser session</small>
+
+            </article>
+
+            <article class="panel metric">
+
+                <div class="metric-icon">✕</div>
+
+                <p>Failed Requests</p>
+
+                <strong data-field="failed">0</strong>
+
+                <small>Current browser session</small>
+
+            </article>
+
+        </section>
+
+        <!-- Monitoring Charts -->
+
+        <section class="two-col">
+
+            <article class="panel chart-panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h2>API Response Time Analytics</h2>
+
+                        <p>
+                            Last 40 successful API requests
+                        </p>
+                    </div>
+
+                    <span class="neutral-tag">LIVE</span>
+
+                </div>
+
+                <div class="large-value">
+
+                    <strong data-field="latency">—</strong>
+
+                    <span>ms</span>
+
+                </div>
+
+                <canvas class="large-chart"
+                        data-chart
+                        aria-label="API response time chart"
+                        role="img">
+                </canvas>
+
+                <p class="chart-caption" data-chart-caption>
+                    Waiting for measured data...
+                </p>
+
+            </article>
+
+            <!-- Connection Health -->
+
+            <article class="panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h2>Connection Reliability</h2>
+
+                        <p>Browser-session success rate</p>
+                    </div>
+
+                </div>
+
+                <div class="ring big" data-ring>
+
+                    <div>
+                        <strong data-field="rate">—</strong>
+
+                        <small>Success Rate</small>
+                    </div>
+
+                </div>
+
+                <div class="mini-stats">
+
+                    <div>
+                        <span class="legend green"></span>
+                        Successful
+
+                        <strong data-field="success">0</strong>
+                    </div>
+
+                    <div>
+                        <span class="legend red"></span>
+                        Failed
+
+                        <strong data-field="failed">0</strong>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- Latency Summary -->
+
+        <section class="panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Performance Summary</h2>
+
+                    <p>
+                        Statistics calculated from measured requests
+                    </p>
+                </div>
+
+                <a href="activity.html" class="link">
+                    View Activity →
+                </a>
+
+            </div>
+
+            <div class="summary-grid">
+
+                <div>
+                    <small>Minimum Response</small>
+
+                    <strong data-field="min">—</strong>
+                </div>
+
+                <div>
+                    <small>Average Response</small>
+
+                    <strong data-field="avg">—</strong>
+                </div>
+
+                <div>
+                    <small>Maximum Response</small>
+
+                    <strong data-field="max">—</strong>
+                </div>
+
+                <div>
+                    <small>Collected Samples</small>
+
+                    <strong data-field="samples">0</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <p class="footnote">
+            Monitoring statistics are collected while
+            this console is open and refresh automatically
+            every five seconds.
+        </p>
+
+        <footer>
+
+            <span>AutoDeploy | Kush Bhardwaj</span>
+
+            <span>Jenkins · Docker · Bash · Render</span>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>
